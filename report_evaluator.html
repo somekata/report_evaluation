@@ -6,537 +6,478 @@
 <title>MRC レポート評価ツール</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <style>
-  /* ─── Design: Academic / Editorial – ink + paper ─── */
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap');
 
-  :root {
-    --ink:      #1a1a2e;
-    --ink-mid:  #2d3561;
-    --accent:   #c84b31;
-    --accent2:  #e8a87c;
-    --bg:       #f5f0e8;
-    --bg2:      #ede8df;
-    --bg3:      #faf8f4;
-    --border:   #c8bfaf;
-    --pass:     #2d6a4f;
-    --pass-bg:  #d8f3dc;
-    --warn:     #b5451b;
-    --warn-bg:  #fde8dc;
-    --info:     #1b4d7e;
-    --info-bg:  #dbeafe;
-    --shadow:   0 2px 16px rgba(26,26,46,0.10);
-    --radius:   6px;
-  }
+:root {
+  --ink:      #1a1a2e;
+  --ink-mid:  #2d3561;
+  --accent:   #c84b31;
+  --accent2:  #e8a87c;
+  --bg:       #f5f0e8;
+  --bg2:      #ede8df;
+  --bg3:      #faf8f4;
+  --border:   #c8bfaf;
+  --pass:     #2d6a4f;
+  --pass-bg:  #d8f3dc;
+  --warn:     #b5451b;
+  --warn-bg:  #fde8dc;
+  --shadow:   0 2px 16px rgba(26,26,46,0.10);
+  --radius:   6px;
+  --purple:   #4a1d8a;
+  --purple-bg:#ede9fb;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: 'Noto Sans JP', sans-serif; font-size: 14px; line-height: 1.7; min-height: 100vh; }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+/* ── Header ── */
+header { background: var(--ink); color: #fff; padding: 14px 28px; display: flex; align-items: center; gap: 16px; box-shadow: 0 3px 12px rgba(0,0,0,0.25); flex-wrap: wrap; }
+header h1 { font-family: 'Noto Serif JP', serif; font-size: 19px; font-weight: 700; letter-spacing: 0.05em; }
+.hdr-sub { font-size: 11px; opacity: 0.45; font-family: 'JetBrains Mono', monospace; }
+.hdr-actions { margin-left: auto; display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
 
-  body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: 'Noto Sans JP', sans-serif;
-    font-size: 14px;
-    line-height: 1.7;
-    min-height: 100vh;
-  }
+/* ── Layout ── */
+.container { display: flex; height: calc(100vh - 54px); overflow: hidden; }
 
-  /* ── Header ── */
-  header {
-    background: var(--ink);
-    color: #fff;
-    padding: 20px 32px;
-    display: flex;
-    align-items: baseline;
-    gap: 18px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.25);
-  }
-  header h1 {
-    font-family: 'Noto Serif JP', serif;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-  }
-  header span {
-    font-size: 12px;
-    opacity: 0.55;
-    font-family: 'JetBrains Mono', monospace;
-    letter-spacing: 0.1em;
-  }
+/* ── Sidebar ── */
+.sidebar { width: 295px; min-width: 230px; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+.sidebar-top { padding: 11px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; }
 
-  /* ── Layout ── */
-  .container { display: flex; height: calc(100vh - 64px); overflow: hidden; }
+.drop-zone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 14px 10px; text-align: center; cursor: pointer; background: var(--bg3); transition: border-color .2s, background .2s; }
+.drop-zone:hover, .drop-zone.over { border-color: var(--accent); background: #fff8f5; }
+.drop-zone .icon { font-size: 22px; margin-bottom: 3px; }
+.drop-zone p { font-size: 11px; color: #666; line-height: 1.4; }
 
-  /* ── Left panel ── */
-  .sidebar {
-    width: 320px;
-    min-width: 260px;
-    background: var(--bg2);
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .sidebar-top {
-    padding: 16px;
-    border-bottom: 1px solid var(--border);
-  }
-  .drop-zone {
-    border: 2px dashed var(--border);
-    border-radius: var(--radius);
-    padding: 22px 16px;
-    text-align: center;
-    cursor: pointer;
-    background: var(--bg3);
-    transition: border-color 0.2s, background 0.2s;
-    margin-bottom: 12px;
-  }
-  .drop-zone:hover, .drop-zone.over {
-    border-color: var(--accent);
-    background: #fff8f5;
-  }
-  .drop-zone .icon { font-size: 28px; margin-bottom: 6px; }
-  .drop-zone p { font-size: 12px; color: #666; line-height: 1.5; }
-  .drop-zone strong { color: var(--ink-mid); }
+input[type=file] { display: none; }
 
-  input[type=file] { display: none; }
+.btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: var(--radius); border: none; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; font-size: 12px; font-weight: 500; transition: all .15s; white-space: nowrap; }
+.btn-primary   { background: var(--accent); color: #fff; width: 100%; justify-content: center; }
+.btn-primary:hover { background: #a33a22; }
+.btn-sm        { background: var(--ink-mid); color: #fff; }
+.btn-sm:hover  { background: var(--ink); }
+.btn-ghost     { background: transparent; color: var(--ink-mid); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--bg); }
+.btn-green     { background: var(--pass); color: #fff; }
+.btn-green:hover { background: #1e4d38; }
+.btn-purple    { background: var(--purple); color: #fff; }
+.btn-purple:hover { background: #330f6e; }
+.btn-white     { background: rgba(255,255,255,0.13); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+.btn-white:hover { background: rgba(255,255,255,0.22); }
 
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    border-radius: var(--radius);
-    border: none;
-    cursor: pointer;
-    font-family: 'Noto Sans JP', sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    transition: all 0.15s;
-  }
-  .btn-primary {
-    background: var(--accent);
-    color: #fff;
-    width: 100%;
-    justify-content: center;
-  }
-  .btn-primary:hover { background: #a33a22; }
-  .btn-secondary {
-    background: var(--ink-mid);
-    color: #fff;
-    font-size: 12px;
-    padding: 5px 10px;
-  }
-  .btn-secondary:hover { background: var(--ink); }
-  .btn-ghost {
-    background: transparent;
-    color: var(--ink-mid);
-    border: 1px solid var(--border);
-    font-size: 12px;
-    padding: 5px 10px;
-  }
-  .btn-ghost:hover { background: var(--bg); }
+.counter { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #888; }
+.progress-bar  { height: 3px; background: var(--bg2); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .3s; }
+.search-box { width: 100%; padding: 6px 9px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 12px; font-family: 'Noto Sans JP', sans-serif; background: var(--bg3); }
+.search-box:focus { outline: none; border-color: var(--ink-mid); }
 
-  .counter {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: #888;
-    padding: 4px 0 8px;
-  }
+/* student list */
+.student-list { flex: 1; overflow-y: auto; }
+.student-item { padding: 8px 11px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background .12s; }
+.student-item:hover  { background: var(--bg3); }
+.student-item.active { background: var(--ink); color: #fff; }
+.student-item.active .s-id { color: var(--accent2); }
+.s-id   { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #888; flex-shrink: 0; width: 74px; overflow: hidden; }
+.s-name { font-size: 12px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-badge { font-size: 10px; font-family: 'JetBrains Mono', monospace; padding: 1px 6px; border-radius: 20px; flex-shrink: 0; }
+.score-high { background: var(--pass-bg); color: var(--pass); }
+.score-mid  { background: #fef9c3; color: #854d0e; }
+.score-low  { background: var(--warn-bg); color: var(--warn); }
+.has-manual::before { content: '✍'; font-size: 10px; color: var(--purple); flex-shrink: 0; }
 
-  /* Student list */
-  .student-list { flex: 1; overflow-y: auto; }
-  .student-item {
-    padding: 10px 16px;
-    border-bottom: 1px solid var(--border);
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: background 0.12s;
-    gap: 8px;
-  }
-  .student-item:hover { background: var(--bg3); }
-  .student-item.active {
-    background: var(--ink);
-    color: #fff;
-  }
-  .student-item.active .s-id { color: var(--accent2); }
-  .s-id {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: #888;
-    flex-shrink: 0;
-  }
-  .s-name { font-size: 13px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .score-badge {
-    font-size: 11px;
-    font-family: 'JetBrains Mono', monospace;
-    padding: 2px 7px;
-    border-radius: 20px;
-    flex-shrink: 0;
-  }
-  .score-high { background: var(--pass-bg); color: var(--pass); }
-  .score-mid  { background: #fef9c3; color: #854d0e; }
-  .score-low  { background: var(--warn-bg); color: var(--warn); }
+.sidebar-footer { padding: 9px 11px; border-top: 1px solid var(--border); background: var(--bg2); display: flex; gap: 6px; flex-wrap: wrap; }
 
-  .sidebar-footer {
-    padding: 12px 16px;
-    border-top: 1px solid var(--border);
-    background: var(--bg2);
-    display: flex;
-    gap: 8px;
-  }
+/* ── Main ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.tabs { display: flex; border-bottom: 2px solid var(--border); background: var(--bg2); padding: 0 14px; gap: 2px; }
+.tab { padding: 8px 14px; border: none; background: none; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; font-size: 12px; color: #888; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all .15s; font-weight: 500; }
+.tab:hover { color: var(--ink-mid); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.content { flex: 1; overflow-y: auto; padding: 20px 22px; }
 
-  /* ── Right main area ── */
-  .main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
+/* ── Empty ── */
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; color: #aaa; }
+.empty-state .big-icon { font-size: 52px; margin-bottom: 12px; opacity: .4; }
+.empty-state p { font-size: 13px; }
 
-  /* Tab bar */
-  .tabs {
-    display: flex;
-    border-bottom: 2px solid var(--border);
-    background: var(--bg2);
-    padding: 0 20px;
-    gap: 4px;
-  }
-  .tab {
-    padding: 10px 18px;
-    border: none;
-    background: none;
-    cursor: pointer;
-    font-family: 'Noto Sans JP', sans-serif;
-    font-size: 13px;
-    color: #888;
-    border-bottom: 3px solid transparent;
-    margin-bottom: -2px;
-    transition: all 0.15s;
-    font-weight: 500;
-  }
-  .tab:hover { color: var(--ink-mid); }
-  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+/* ── Score summary ── */
+.score-summary { background: var(--ink); color: #fff; border-radius: var(--radius); padding: 16px 20px; margin-bottom: 18px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.score-big { font-family: 'JetBrains Mono', monospace; font-size: 44px; font-weight: 500; line-height: 1; color: var(--accent2); }
+.score-label { font-size: 11px; opacity: .6; margin-bottom: 2px; }
+.score-meta  { font-size: 13px; opacity: .85; }
 
-  /* Content area */
-  .content { flex: 1; overflow-y: auto; padding: 24px 28px; }
+/* ── Eval cards ── */
+.eval-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 11px; margin-bottom: 18px; }
+.eval-card { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; position: relative; overflow: hidden; }
+.eval-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.eval-card.ok::before   { background: var(--pass); }
+.eval-card.warn::before { background: #f59e0b; }
+.eval-card.fail::before { background: var(--accent); }
+.eval-card h3 { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #777; margin-bottom: 5px; }
+.eval-value { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 500; color: var(--ink); line-height: 1.1; margin-bottom: 3px; }
+.eval-note  { font-size: 11px; color: #888; }
 
-  /* ── Empty state ── */
-  .empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    text-align: center;
-    color: #aaa;
-  }
-  .empty-state .big-icon { font-size: 64px; margin-bottom: 16px; opacity: 0.4; }
-  .empty-state p { font-size: 14px; }
+/* ── Refs ── */
+.ref-list { margin-top: 7px; }
+.ref-item { font-size: 12px; padding: 5px 9px; border-left: 3px solid var(--border); margin-bottom: 5px; background: #fff; border-radius: 0 var(--radius) var(--radius) 0; display: flex; gap: 7px; align-items: flex-start; }
+.ref-num  { font-family: 'JetBrains Mono', monospace; color: #888; flex-shrink: 0; }
+.ref-ok   { border-left-color: var(--pass); }
+.ref-warn { border-left-color: #f59e0b; }
 
-  /* ── Evaluation cards ── */
-  .eval-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-  .eval-card {
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    position: relative;
-    overflow: hidden;
-  }
-  .eval-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 3px;
-  }
-  .eval-card.ok::before   { background: var(--pass); }
-  .eval-card.warn::before { background: #f59e0b; }
-  .eval-card.fail::before { background: var(--accent); }
+/* ── Checks ── */
+.check-list { display: flex; flex-direction: column; gap: 5px; margin-top: 9px; }
+.check-item { display: flex; align-items: center; gap: 9px; font-size: 12px; padding: 8px 11px; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); }
+.check-icon { font-size: 14px; flex-shrink: 0; }
 
-  .eval-card h3 {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #777;
-    margin-bottom: 8px;
-  }
-  .eval-value {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 28px;
-    font-weight: 500;
-    color: var(--ink);
-    line-height: 1.1;
-    margin-bottom: 4px;
-  }
-  .eval-note {
-    font-size: 12px;
-    color: #888;
-  }
-  .eval-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    font-weight: 600;
-    margin-top: 8px;
-    padding: 3px 10px;
-    border-radius: 20px;
-  }
-  .status-ok   { background: var(--pass-bg); color: var(--pass); }
-  .status-warn { background: #fef9c3; color: #854d0e; }
-  .status-fail { background: var(--warn-bg); color: var(--warn); }
+/* ── Section title ── */
+.section-title { font-family: 'Noto Serif JP', serif; font-size: 14px; font-weight: 700; color: var(--ink); margin: 18px 0 11px; padding-bottom: 6px; border-bottom: 2px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
 
-  /* Reference list */
-  .ref-list { margin-top: 8px; }
-  .ref-item {
-    font-size: 12px;
-    padding: 6px 10px;
-    border-left: 3px solid var(--border);
-    margin-bottom: 6px;
-    background: #fff;
-    border-radius: 0 var(--radius) var(--radius) 0;
-    display: flex;
-    gap: 8px;
-    align-items: flex-start;
-  }
-  .ref-num { font-family: 'JetBrains Mono', monospace; color: #888; flex-shrink: 0; }
-  .ref-ok   { border-left-color: var(--pass); }
-  .ref-warn { border-left-color: #f59e0b; }
+/* ── Tags ── */
+.tag { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-family: 'JetBrains Mono', monospace; }
+.tag-ok     { background: var(--pass-bg); color: var(--pass); }
+.tag-warn   { background: #fef9c3; color: #854d0e; }
+.tag-fail   { background: var(--warn-bg); color: var(--warn); }
+.tag-purple { background: var(--purple-bg); color: var(--purple); }
 
-  /* Check list */
-  .check-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-  .check-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    padding: 10px 14px;
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-  .check-icon { font-size: 16px; flex-shrink: 0; }
+/* ── Manual eval panel ── */
+.manual-panel { background: var(--purple-bg); border: 1px solid #c4b5fd; border-radius: var(--radius); padding: 16px; margin-bottom: 18px; }
+.manual-panel h2 { font-family: 'Noto Serif JP', serif; font-size: 14px; font-weight: 700; color: var(--purple); margin-bottom: 13px; }
+.rubric-grid { display: flex; flex-direction: column; gap: 7px; }
+.rubric-row { display: grid; grid-template-columns: 150px 1fr 44px; gap: 9px; align-items: start; padding: 9px 11px; background: #fff; border-radius: var(--radius); border: 1px solid #ddd6fe; }
+.rubric-label { font-size: 12px; font-weight: 600; color: var(--ink-mid); line-height: 1.4; }
+.rubric-label small { display: block; font-weight: 400; color: #999; font-size: 11px; }
+.rubric-radio { display: flex; gap: 5px; flex-wrap: wrap; }
+.rubric-radio label { display: flex; align-items: center; gap: 3px; font-size: 11px; cursor: pointer; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg3); transition: all .12s; }
+.rubric-radio input[type=radio] { display: none; }
+.rubric-radio label:has(input:checked) { background: var(--purple-bg); border-color: var(--purple); color: var(--purple); font-weight: 700; }
+.rubric-weight { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #999; padding-top: 4px; text-align: right; }
 
-  /* Score summary */
-  .score-summary {
-    background: var(--ink);
-    color: #fff;
-    border-radius: var(--radius);
-    padding: 20px 24px;
-    margin-bottom: 24px;
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    flex-wrap: wrap;
-  }
-  .score-big {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 52px;
-    font-weight: 500;
-    line-height: 1;
-    color: var(--accent2);
-  }
-  .score-label { font-size: 12px; opacity: 0.6; margin-bottom: 4px; }
-  .score-meta { font-size: 14px; opacity: 0.85; }
+.score-preview { background: #fff; border: 1px solid #ddd6fe; border-radius: var(--radius); padding: 11px 15px; margin-top: 11px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.preview-total { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 700; color: var(--purple); }
+.preview-breakdown { font-size: 11px; color: #777; line-height: 1.8; }
 
-  /* Document viewer */
-  .doc-viewer {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 32px 40px;
-    font-family: 'Noto Serif JP', serif;
-    font-size: 13px;
-    line-height: 2;
-    max-width: 780px;
-    margin: 0 auto;
-    box-shadow: var(--shadow);
-  }
-  .doc-viewer h1, .doc-viewer h2, .doc-viewer h3 { font-family: 'Noto Serif JP', serif; }
+.comment-area { width: 100%; padding: 8px 10px; border: 1px solid #ddd6fe; border-radius: var(--radius); font-family: 'Noto Sans JP', sans-serif; font-size: 12px; resize: vertical; min-height: 72px; background: #fff; margin-top: 9px; }
+.comment-area:focus { outline: none; border-color: var(--purple); }
 
-  /* Overview table */
-  .overview-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-    background: var(--bg3);
-    border-radius: var(--radius);
-    overflow: hidden;
-    border: 1px solid var(--border);
-    margin-bottom: 16px;
-  }
-  .overview-table th {
-    background: var(--ink);
-    color: #fff;
-    padding: 10px 14px;
-    text-align: left;
-    font-weight: 600;
-    font-size: 12px;
-    letter-spacing: 0.05em;
-  }
-  .overview-table td {
-    padding: 9px 14px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: middle;
-  }
-  .overview-table tr:last-child td { border-bottom: none; }
-  .overview-table tr:nth-child(even) td { background: #fff; }
-  .overview-table tr:hover td { background: #f0ece4; }
-  .overview-table td:first-child { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #888; }
+.overall-row { display: flex; align-items: center; gap: 10px; margin-top: 9px; flex-wrap: wrap; }
+.overall-row label { font-size: 12px; font-weight: 600; color: var(--ink-mid); flex-shrink: 0; }
+.overall-row input[type=range] { flex: 1; min-width: 120px; accent-color: var(--purple); }
+.overall-row .range-val { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--purple); font-weight: 700; min-width: 22px; }
+.overall-row .range-lbl { font-size: 11px; color: #888; }
 
-  .mini-bars { display: flex; gap: 3px; align-items: center; }
-  .mini-bar { height: 12px; border-radius: 2px; background: var(--accent2); }
+/* ── Doc viewer ── */
+.doc-viewer { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 28px 34px; font-family: 'Noto Serif JP', serif; font-size: 13px; line-height: 2; max-width: 700px; margin: 0 auto; box-shadow: var(--shadow); }
 
-  /* Progress / loading */
-  .progress-bar {
-    height: 4px;
-    background: var(--bg2);
-    border-radius: 2px;
-    overflow: hidden;
-    margin: 8px 0;
-  }
-  .progress-fill {
-    height: 100%;
-    background: var(--accent);
-    border-radius: 2px;
-    transition: width 0.3s;
-  }
+/* ── Overview table ── */
+.overview-table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 14px; }
+.overview-table th { background: var(--ink); color: #fff; padding: 8px 11px; text-align: left; font-size: 11px; letter-spacing: .04em; white-space: nowrap; }
+.overview-table td { padding: 7px 11px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.overview-table tr:last-child td { border-bottom: none; }
+.overview-table tr:nth-child(even) td { background: #fff; }
+.overview-table tr:hover td { background: #f0ece4; cursor: pointer; }
+.sort-btn { background: none; border: none; cursor: pointer; color: rgba(255,255,255,.5); font-size: 10px; padding: 0 2px; }
+.sort-btn:hover { color: #fff; }
 
-  .section-title {
-    font-family: 'Noto Serif JP', serif;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--ink);
-    margin: 24px 0 14px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid var(--border);
-  }
+/* ── Split pane (doc + manual side by side) ── */
+.split-pane {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+  gap: 0;
+}
+.split-doc {
+  flex: 1 1 0;
+  min-width: 280px;
+  overflow-y: auto;
+  padding: 18px 20px;
+  border-right: 2px solid var(--border);
+  background: var(--bg3);
+  position: relative;
+}
+.split-rubric {
+  width: 420px;
+  min-width: 340px;
+  max-width: 480px;
+  overflow-y: auto;
+  padding: 14px 16px;
+  background: var(--purple-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+/* resizer handle */
+.split-resizer {
+  width: 5px;
+  background: var(--border);
+  cursor: col-resize;
+  flex-shrink: 0;
+  transition: background .15s;
+  position: relative;
+  z-index: 10;
+}
+.split-resizer:hover, .split-resizer.dragging { background: var(--purple); }
 
-  .tag {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 11px;
-    font-family: 'JetBrains Mono', monospace;
-  }
-  .tag-ok { background: var(--pass-bg); color: var(--pass); }
-  .tag-warn { background: #fef9c3; color: #854d0e; }
-  .tag-fail { background: var(--warn-bg); color: var(--warn); }
+/* doc pane content */
+.split-doc .doc-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  background: var(--bg3);
+  z-index: 5;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.split-doc .doc-viewer {
+  max-width: none;
+  margin: 0;
+  box-shadow: none;
+  border-radius: var(--radius);
+}
 
-  .search-box {
-    width: 100%;
-    padding: 7px 10px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font-size: 12px;
-    font-family: 'Noto Sans JP', sans-serif;
-    background: var(--bg3);
-    margin-bottom: 8px;
-  }
-  .search-box:focus { outline: none; border-color: var(--ink-mid); }
+/* rubric pane header (sticky) */
+.rubric-pane-header {
+  position: sticky;
+  top: 0;
+  background: var(--purple-bg);
+  z-index: 5;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #c4b5fd;
+  margin-bottom: 10px;
+}
+.rubric-pane-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--purple);
+  margin-bottom: 6px;
+}
+.rubric-pane-meta {
+  font-size: 11px;
+  color: #666;
+  line-height: 1.5;
+}
 
-  /* hidden class */
-  .hidden { display: none !important; }
+/* compact rubric rows for the side panel */
+.rubric-row-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: #fff;
+  border-radius: var(--radius);
+  border: 1px solid #ddd6fe;
+  margin-bottom: 6px;
+}
+.rubric-row-compact:last-of-type { margin-bottom: 0; }
+.rubric-compact-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.rubric-compact-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-mid);
+}
+.rubric-compact-sub {
+  font-size: 10px;
+  color: #aaa;
+  font-weight: 400;
+}
+.rubric-compact-weight {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: #bbb;
+  flex-shrink: 0;
+}
+.rubric-compact-radio {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.rubric-compact-radio label {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  transition: all .12s;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.rubric-compact-radio input[type=radio] { display: none; }
+.rubric-compact-radio label:has(input:checked) {
+  background: var(--purple-bg);
+  border-color: var(--purple);
+  color: var(--purple);
+  font-weight: 700;
+}
+/* grade colour accents when checked */
+.rubric-compact-radio label[data-grade="3"]:has(input:checked) { background:#d8f3dc; border-color:var(--pass); color:var(--pass); }
+.rubric-compact-radio label[data-grade="2"]:has(input:checked) { background:#dbeafe; border-color:#1b4d7e; color:#1b4d7e; }
+.rubric-compact-radio label[data-grade="1"]:has(input:checked) { background:#fef9c3; border-color:#854d0e; color:#854d0e; }
+.rubric-compact-radio label[data-grade="0"]:has(input:checked) { background:var(--warn-bg); border-color:var(--warn); color:var(--warn); }
 
-  /* scrollbar */
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: var(--bg2); }
-  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: #aaa; }
+/* sticky score bar at bottom of rubric pane */
+.rubric-score-bar {
+  position: sticky;
+  bottom: 0;
+  background: var(--purple-bg);
+  border-top: 2px solid #c4b5fd;
+  padding: 10px 0 4px;
+  margin-top: 10px;
+}
+.score-bar-inner {
+  background: #fff;
+  border: 1px solid #ddd6fe;
+  border-radius: var(--radius);
+  padding: 10px 13px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.score-bar-total {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--purple);
+  line-height: 1;
+}
+.score-bar-label { font-size: 11px; color: #888; }
+.score-bar-actions { margin-left: auto; display: flex; gap: 6px; }
 
-  @media (max-width: 768px) {
-    .container { flex-direction: column; }
-    .sidebar { width: 100%; max-height: 40vh; }
-  }
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #aaa; }
+.hidden { display: none !important; }
 </style>
 </head>
 <body>
 
 <header>
   <h1>📋 MRC レポート評価ツール</h1>
-  <span>医学研究推進コース / MRC1 2025–2026</span>
+  <span class="hdr-sub">医学研究推進コース / MRC1 2025–2026</span>
+  <div class="hdr-actions">
+    <button class="btn btn-white" id="importJsonBtn">📥 評価データ読込</button>
+    <input type="file" id="jsonInput" accept=".json">
+    <button class="btn btn-white" id="exportJsonBtn">💾 評価データ保存</button>
+    <button class="btn btn-white" id="exportCsvBtn">⬇ CSV出力</button>
+    <button class="btn btn-white" id="exportHtmlBtn">⬇ HTML出力</button>
+  </div>
 </header>
 
 <div class="container">
-  <!-- ── Left sidebar ── -->
+  <!-- ── Sidebar ── -->
   <aside class="sidebar">
     <div class="sidebar-top">
       <div class="drop-zone" id="dropZone">
         <div class="icon">📂</div>
-        <p><strong>レポートをドラッグ＆ドロップ</strong><br>または下のボタンでファイルを選択<br><span style="font-size:11px;opacity:0.7">（.docx ファイル複数選択可）</span></p>
+        <p><strong>レポートをドラッグ＆ドロップ</strong><br><span style="font-size:10px;opacity:.65">.docx 複数同時可</span></p>
       </div>
       <input type="file" id="fileInput" accept=".docx" multiple>
-      <button class="btn btn-primary" id="uploadBtn">📁 ファイルを選択</button>
+      <button class="btn btn-primary" id="uploadBtn">📁 .docxを選択</button>
       <div class="counter" id="counter">0 件 読み込み済み</div>
       <div class="progress-bar" id="progressBar" style="display:none">
         <div class="progress-fill" id="progressFill" style="width:0%"></div>
       </div>
       <input class="search-box" id="searchBox" type="text" placeholder="🔍 氏名・学籍番号で検索...">
     </div>
-
     <div class="student-list" id="studentList">
-      <div style="padding:20px;text-align:center;color:#aaa;font-size:12px">
-        ファイルをアップロードすると<br>一覧が表示されます
-      </div>
+      <div style="padding:20px;text-align:center;color:#aaa;font-size:12px">ファイルをアップロードすると<br>一覧が表示されます</div>
     </div>
-
     <div class="sidebar-footer">
-      <button class="btn btn-secondary" id="exportBtn">⬇ CSV出力</button>
       <button class="btn btn-ghost" id="clearBtn">🗑 クリア</button>
     </div>
   </aside>
 
-  <!-- ── Main panel ── -->
+  <!-- ── Main ── -->
   <main class="main">
     <div class="tabs">
-      <button class="tab active" data-tab="eval">📊 評価</button>
+      <button class="tab active" data-tab="eval">📊 自動評価</button>
+      <button class="tab" data-tab="manual">✍ 文章閲覧 + 手動評価</button>
       <button class="tab" data-tab="doc">📄 文章閲覧</button>
       <button class="tab" data-tab="overview">📋 一覧表</button>
     </div>
-
-    <div class="content" id="contentArea">
-      <div class="empty-state" id="emptyState">
+    <div id="contentArea" style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+      <div class="empty-state" style="flex:1;padding:20px;">
         <div class="big-icon">📝</div>
         <p>左側からファイルをアップロードし、<br>学生を選択してください</p>
       </div>
-      <!-- Dynamic content injected here -->
     </div>
   </main>
 </div>
 
 <script>
-// ═══════════════════════════════════════════════════
-//  DATA STORE
-// ═══════════════════════════════════════════════════
-let reports = []; // Array of parsed report objects
+// ══════════════════════════════════════════════
+//  CONSTANTS
+// ══════════════════════════════════════════════
+const RUBRIC = [
+  { key:'abstract',    label:'要旨',            sub:'字数・内容・形式',   w:1, grades:[3,2,1,0] },
+  { key:'theme',       label:'課題設定',        sub:'意義・明確さ',       w:1, grades:[3,2,1,0] },
+  { key:'method',      label:'方法',            sub:'再現可能性',         w:1, grades:[3,2,1,0] },
+  { key:'result',      label:'結果',            sub:'課題への対応',       w:2, grades:[3,2,1,0] },
+  { key:'discussion',  label:'考察',            sub:'多角的・客観的考察', w:2, grades:[3,2,1,0] },
+  { key:'ref_content', label:'参考文献 内容',   sub:'1次資料5件以上',     w:2, grades:[3,2,1,0] },
+  { key:'ref_format',  label:'参考文献 形式',   sub:'Vol(Issue):pp-pp',   w:2, grades:[2,1,0] },
+  { key:'typo',        label:'誤字・脱字',      sub:'',                   w:1, grades:[2,1,0] },
+  { key:'font',        label:'フォント等',      sub:'MS明朝+Century',     w:1, grades:[2,1,0] },
+  { key:'length',      label:'本文の長さ',      sub:'',                   w:1, grades:[2,1,0] },
+  { key:'format',      label:'レポート記載形式',sub:'',                   w:1, grades:[2,1,0] },
+];
+const GRADE_LABEL = { 3:'A(3点)', 2:'B(2点)', 1:'C(1点)', 0:'D(0点)' };
+const GRADE_COLOR = { 3:'#2d6a4f', 2:'#1b4d7e', 1:'#854d0e', 0:'#b5451b' };
+const OVERALL_LABELS = ['極めて不十分','不十分','やや不十分','どちらともいえない','優れている','極めて優れている'];
+const MAX_RUBRIC = RUBRIC.reduce((s,r)=>s + r.w * Math.max(...r.grades), 0);
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let reports = [];
 let selectedIndex = null;
 let currentTab = 'eval';
+let sortState = { col:'score', dir:-1 };
 
-// ═══════════════════════════════════════════════════
-//  FILE UPLOAD & PARSING
-// ═══════════════════════════════════════════════════
-const dropZone  = document.getElementById('dropZone');
-const fileInput = document.getElementById('fileInput');
-const uploadBtn = document.getElementById('uploadBtn');
-const counter   = document.getElementById('counter');
+function defaultManual() {
+  const scores = {};
+  RUBRIC.forEach(r => { scores[r.key] = null; });
+  return { scores, overall:3, comment:'', savedAt:null };
+}
+
+function rubricScore(manual) {
+  let total=0, possible=0, answered=0;
+  RUBRIC.forEach(r => {
+    const v = manual.scores[r.key];
+    const max = Math.max(...r.grades);
+    possible += r.w * max;
+    if (v !== null) { total += v * r.w; answered++; }
+  });
+  return { total, possible, answered };
+}
+
+// ══════════════════════════════════════════════
+//  FILE UPLOAD
+// ══════════════════════════════════════════════
+const dropZone   = document.getElementById('dropZone');
+const fileInput  = document.getElementById('fileInput');
 const progressBar  = document.getElementById('progressBar');
 const progressFill = document.getElementById('progressFill');
+const counter    = document.getElementById('counter');
 
-uploadBtn.addEventListener('click', () => fileInput.click());
+document.getElementById('uploadBtn').addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', e => processFiles([...e.target.files]));
-
 dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('over'); });
 dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
 dropZone.addEventListener('drop', e => {
-  e.preventDefault();
-  dropZone.classList.remove('over');
+  e.preventDefault(); dropZone.classList.remove('over');
   processFiles([...e.dataTransfer.files].filter(f => f.name.endsWith('.docx')));
 });
 
@@ -544,466 +485,776 @@ async function processFiles(files) {
   if (!files.length) return;
   progressBar.style.display = 'block';
   let done = 0;
-
   for (const file of files) {
     try {
-      const arrayBuffer = await file.arrayBuffer();
-      const result = await mammoth.extractRawText({ arrayBuffer });
-      const text = result.value;
-
-      // Also get HTML for doc viewer
-      const htmlResult = await mammoth.convertToHtml({ arrayBuffer });
-      const html = htmlResult.value;
-
+      const ab   = await file.arrayBuffer();
+      const text = (await mammoth.extractRawText({ arrayBuffer: ab })).value;
+      const html = (await mammoth.convertToHtml({ arrayBuffer: ab })).value;
       const parsed = parseReport(text, html, file.name);
-      // Avoid duplicates by filename
-      const existingIdx = reports.findIndex(r => r.filename === file.name);
-      if (existingIdx >= 0) reports[existingIdx] = parsed;
+      const ei = reports.findIndex(r => r.filename === file.name);
+      if (ei >= 0) { parsed.manual = reports[ei].manual; reports[ei] = parsed; }
       else reports.push(parsed);
-    } catch(e) {
-      console.error(e);
-    }
+    } catch(e) { console.error(e); }
     done++;
-    progressFill.style.width = (done / files.length * 100) + '%';
+    progressFill.style.width = (done/files.length*100)+'%';
   }
-
-  setTimeout(() => { progressBar.style.display = 'none'; progressFill.style.width = '0%'; }, 600);
-  renderStudentList();
-  counter.textContent = `${reports.length} 件 読み込み済み`;
+  setTimeout(() => { progressBar.style.display='none'; progressFill.style.width='0%'; }, 600);
+  renderSidebar(); updateCounter();
 }
 
-// ═══════════════════════════════════════════════════
-//  PARSE REPORT TEXT
-// ═══════════════════════════════════════════════════
+function updateCounter() {
+  const m = reports.filter(r => hasManual(r.manual)).length;
+  counter.textContent = `${reports.length} 件 読み込み済み${m ? ' / ✍ '+m+'件評価済' : ''}`;
+}
+
+// ══════════════════════════════════════════════
+//  PARSE
+// ══════════════════════════════════════════════
 function parseReport(text, html, filename) {
-  const lines = text.split('\n').map(l => l.trim()).filter(l => l);
+  const g = (re) => { const m = text.match(re); return m ? m[1].trim() : null; };
+  const title     = g(/タイトル[：:]\s*(.+)/)  || '（タイトル未記載）';
+  const studentId = g(/学籍番号[：:]\s*([A-Za-z0-9]+)/) || '（未記載）';
+  const name      = g(/氏名[：:]\s*(.+)/)      || '（氏名未記載）';
 
-  // --- Basic info ---
-  const titleMatch = text.match(/タイトル[：:]\s*(.+)/);
-  const idMatch    = text.match(/学籍番号[：:]\s*([A-Za-z0-9]+)/);
-  const nameMatch  = text.match(/氏名[：:]\s*(.+)/);
+  const secs = extractSections(text);
+  const abstractLen = countChars(secs['要旨']||'');
+  const introLen    = countChars(secs['はじめに']||'');
+  const methodLen   = countChars(secs['方法']||'');
+  const resultLen   = countChars(secs['結果']||'');
+  const discussLen  = countChars(secs['考察']||'');
+  const refs        = parseRefs(secs['参考文献']||'');
 
-  const title = titleMatch ? titleMatch[1].trim() : '（タイトル未記載）';
-  const studentId = idMatch ? idMatch[1].trim() : '（未記載）';
-  const name = nameMatch ? nameMatch[1].trim() : '（氏名未記載）';
-
-  // --- Sections ---
-  const sections = extractSections(text);
-
-  // --- Abstract ---
-  const abstractText = sections['要旨'] || '';
-  const abstractLen  = countChars(abstractText);
-
-  // --- Word counts ---
-  const introLen    = countChars(sections['はじめに'] || '');
-  const methodLen   = countChars(sections['方法'] || '');
-  const resultLen   = countChars(sections['結果'] || '');
-  const discussLen  = countChars(sections['考察'] || '');
-
-  // --- References ---
-  const refSection = sections['参考文献'] || '';
-  const refs = parseReferences(refSection);
-
-  // --- Filename check ---
-  const expectedFilenamePattern = /^MRC1_report_[A-Za-z0-9]+\.docx$/;
-  const filenameOk = expectedFilenamePattern.test(filename);
-
-  // --- Section presence ---
+  const filenameOk = /^MRC1_report_[A-Za-z0-9]+\.docx$/.test(filename);
   const sectionChecks = {
-    'はじめに': !!(sections['はじめに'] && sections['はじめに'].length > 10),
-    '方法':     !!(sections['方法'] && sections['方法'].length > 10),
-    '結果':     !!(sections['結果'] && sections['結果'].length > 10),
-    '考察':     !!(sections['考察'] && sections['考察'].length > 10),
+    'はじめに': !!(secs['はじめに']?.length > 10),
+    '方法':     !!(secs['方法']?.length > 10),
+    '結果':     !!(secs['結果']?.length > 10),
+    '考察':     !!(secs['考察']?.length > 10),
     '参考文献': refs.length > 0,
   };
 
-  // --- Citation check: numbers in body match refs ---
-  const bodyText = [sections['はじめに'] || '', sections['方法'] || '',
-                    sections['結果'] || '', sections['考察'] || ''].join(' ');
-  const citedNums = extractCitationNumbers(bodyText);
+  const bodyText  = ['はじめに','方法','結果','考察'].map(k=>secs[k]||'').join(' ');
+  const citedNums = extractCitations(bodyText);
   const maxCited  = citedNums.length ? Math.max(...citedNums) : 0;
   const citationConsistency = refs.length >= maxCited && maxCited > 0;
-
-  // --- Score ---
-  const score = calcScore({ abstractLen, refs, sectionChecks, filenameOk, citationConsistency });
 
   return {
     filename, title, studentId, name, html,
     abstractLen, introLen, methodLen, resultLen, discussLen,
     refs, sectionChecks, filenameOk, citationConsistency, citedNums,
-    score, sections,
+    autoScore: calcAutoScore({ abstractLen, refs, sectionChecks, filenameOk, citationConsistency }),
+    sections: secs,
+    manual: defaultManual(),
   };
 }
 
-function countChars(str) {
-  // Count full-width equivalents (Japanese) + ASCII chars
-  return str.replace(/\s/g, '').length;
-}
+function countChars(s) { return s.replace(/\s/g,'').length; }
 
 function extractSections(text) {
-  const sectionNames = ['要旨', 'はじめに', '方法', '結果', '考察', '参考文献', '表', '図'];
-  const result = {};
-  const sectionRegex = /(?:^|\n)\s*(?:\d+\.\s*)?(要旨|はじめに|方法|結果|考察|参考文献|表|図)\s*\n/g;
-
-  let match;
-  let positions = [];
-  while ((match = sectionRegex.exec(text)) !== null) {
-    positions.push({ name: match[1], start: match.index + match[0].length });
-  }
-
-  for (let i = 0; i < positions.length; i++) {
-    const end = i + 1 < positions.length ? positions[i + 1].start : text.length;
-    result[positions[i].name] = text.slice(positions[i].start, end).trim();
-  }
-  return result;
+  const re = /(?:^|\n)\s*(?:\d+[.．]\s*)?(要旨|はじめに|方法|結果|考察|参考文献|表|図)\s*\n/g;
+  const pos = []; let m;
+  while ((m = re.exec(text)) !== null) pos.push({ name:m[1], start:m.index+m[0].length });
+  const out = {};
+  pos.forEach((p,i) => {
+    const end = i+1<pos.length ? pos[i+1].start : text.length;
+    out[p.name] = text.slice(p.start, end).trim();
+  });
+  return out;
 }
 
-function parseReferences(refText) {
-  const refs = [];
-  const lines = refText.split('\n').filter(l => l.trim());
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed === '参考文献') continue;
-
-    // Match numbered reference
-    const numMatch = trimmed.match(/^(\d+)[.\)]\s*(.+)/);
-    if (numMatch) {
-      const num  = parseInt(numMatch[1]);
-      const body = numMatch[2].trim();
-      const isEn = /[A-Za-z]/.test(body.slice(0, 20));
-      const valid = checkRefFormat(body, isEn);
-      refs.push({ num, body, isEn, valid });
-    }
-  }
-  return refs;
+function parseRefs(txt) {
+  return txt.split('\n').map(l=>l.trim()).filter(Boolean).flatMap(line => {
+    const m = line.match(/^(\d+)[.）)]\s*(.+)/);
+    if (!m) return [];
+    const num=parseInt(m[1]), body=m[2].trim(), isEn=/[A-Za-z]/.test(body.slice(0,20));
+    return [{ num, body, isEn, valid: checkRef(body,isEn) }];
+  });
 }
 
-function checkRefFormat(body, isEn) {
-  if (isEn) {
-    // Last FN, et al. Title. Journal. Year, Vol:pp-pp.
-    return /[A-Z][a-z]+\s+[A-Z]+,?\s+(et al\.|他)/.test(body) &&
-           /\d{4}/.test(body) && // year
-           /\d+[-–]\d+/.test(body); // pages
-  } else {
-    // 姓 名 他. title. journal. year, vol:pp-pp.
-    return /(他|et al\.)/.test(body) && /\d{4}/.test(body) && /\d+[-–]\d+/.test(body);
-  }
+function checkRef(body, isEn) {
+  const yr = /\d{4}/.test(body), pp = /\d+[-–]\d+/.test(body);
+  return isEn ? /[A-Z][a-z]+\s+[A-Z]+,?\s+(et al\.|他)/.test(body) && yr && pp
+              : /(他|et al\.)/.test(body) && yr && pp;
 }
 
-function extractCitationNumbers(text) {
-  const nums = new Set();
-  const regex = /[（(](\d+(?:[,，\s]\s*\d+)*)[）)]/g;
-  let m;
-  while ((m = regex.exec(text)) !== null) {
-    m[1].split(/[,，\s]+/).forEach(n => { const p = parseInt(n); if (!isNaN(p)) nums.add(p); });
-  }
+function extractCitations(text) {
+  const nums = new Set(); let m;
+  const re = /[（(](\d+(?:[,，\s]\s*\d+)*)[）)]/g;
+  while ((m=re.exec(text))!==null)
+    m[1].split(/[,，\s]+/).forEach(n=>{const p=parseInt(n);if(!isNaN(p))nums.add(p);});
   return [...nums].sort((a,b)=>a-b);
 }
 
-function calcScore({ abstractLen, refs, sectionChecks, filenameOk, citationConsistency }) {
-  let score = 0;
-  // Abstract 30 pts
-  if (abstractLen >= 400 && abstractLen <= 560) score += 30;
-  else if (abstractLen >= 350 && abstractLen < 400) score += 20;
-  else if (abstractLen > 560 && abstractLen <= 620) score += 20;
-  else if (abstractLen > 0) score += 10;
-
-  // Sections 30 pts (6 per section)
-  for (const ok of Object.values(sectionChecks)) if (ok) score += 6;
-
-  // References 20 pts
-  if (refs.length >= 3) score += 10;
-  else if (refs.length > 0) score += 5;
-  const validRefs = refs.filter(r => r.valid).length;
-  if (refs.length > 0 && validRefs === refs.length) score += 10;
-  else if (validRefs > 0) score += 5;
-
-  // Citation consistency 10 pts
-  if (citationConsistency) score += 10;
-
-  // Filename 10 pts
-  if (filenameOk) score += 10;
-
-  return score;
+function calcAutoScore({ abstractLen, refs, sectionChecks, filenameOk, citationConsistency }) {
+  let s = 0;
+  if      (abstractLen>=400&&abstractLen<=560) s+=30;
+  else if (abstractLen>=350||abstractLen<=620) s+=20;
+  else if (abstractLen>0)                      s+=10;
+  for (const ok of Object.values(sectionChecks)) if (ok) s+=6;
+  if (refs.length>=3)     s+=10; else if (refs.length>0) s+=5;
+  const vr = refs.filter(r=>r.valid).length;
+  if (refs.length&&vr===refs.length) s+=10; else if (vr>0) s+=5;
+  if (citationConsistency) s+=10;
+  if (filenameOk) s+=10;
+  return s;
 }
 
-// ═══════════════════════════════════════════════════
-//  RENDER STUDENT LIST
-// ═══════════════════════════════════════════════════
-const studentList = document.getElementById('studentList');
+function hasManual(m) {
+  return m && Object.values(m.scores).some(v=>v!==null);
+}
+
+// ══════════════════════════════════════════════
+//  SIDEBAR
+// ══════════════════════════════════════════════
 const searchBox   = document.getElementById('searchBox');
+const studentList = document.getElementById('studentList');
+searchBox.addEventListener('input', renderSidebar);
 
-searchBox.addEventListener('input', renderStudentList);
-
-function renderStudentList() {
+function renderSidebar() {
   const q = searchBox.value.toLowerCase();
-  const filtered = reports.map((r, i) => ({ r, i }))
-    .filter(({ r }) => r.name.toLowerCase().includes(q) || r.studentId.toLowerCase().includes(q));
+  const filtered = reports.map((r,i)=>({r,i}))
+    .filter(({r}) => r.name.toLowerCase().includes(q) || r.studentId.toLowerCase().includes(q));
 
   if (!filtered.length) {
-    studentList.innerHTML = `<div style="padding:20px;text-align:center;color:#aaa;font-size:12px">該当なし</div>`;
+    studentList.innerHTML = `<div style="padding:20px;text-align:center;color:#aaa;font-size:12px">${reports.length?'該当なし':'ファイルをアップロードすると一覧が表示されます'}</div>`;
     return;
   }
-
-  studentList.innerHTML = filtered.map(({ r, i }) => {
-    const sc = r.score;
-    const scoreClass = sc >= 80 ? 'score-high' : sc >= 60 ? 'score-mid' : 'score-low';
-    const active = i === selectedIndex ? 'active' : '';
-    return `<div class="student-item ${active}" data-idx="${i}">
-      <span class="s-id">${escHtml(r.studentId)}</span>
-      <span class="s-name">${escHtml(r.name)}</span>
-      <span class="score-badge ${scoreClass}">${sc}pt</span>
+  studentList.innerHTML = filtered.map(({r,i}) => {
+    const sc  = r.autoScore;
+    const cls = sc>=80?'score-high':sc>=60?'score-mid':'score-low';
+    const hm  = hasManual(r.manual);
+    return `<div class="student-item${i===selectedIndex?' active':''}${hm?' has-manual':''}" data-idx="${i}">
+      <span class="s-id">${escH(r.studentId)}</span>
+      <span class="s-name">${escH(r.name)}</span>
+      <span class="score-badge ${cls}">${sc}pt</span>
     </div>`;
   }).join('');
-
-  studentList.querySelectorAll('.student-item').forEach(el => {
-    el.addEventListener('click', () => selectStudent(parseInt(el.dataset.idx)));
-  });
+  studentList.querySelectorAll('.student-item').forEach(el =>
+    el.addEventListener('click', () => { selectedIndex=parseInt(el.dataset.idx); renderSidebar(); renderContent(); })
+  );
 }
 
-// ═══════════════════════════════════════════════════
-//  SELECT STUDENT
-// ═══════════════════════════════════════════════════
-function selectStudent(idx) {
-  selectedIndex = idx;
-  renderStudentList();
-  renderContent();
-}
-
-// ═══════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 //  TABS
-// ═══════════════════════════════════════════════════
-document.querySelectorAll('.tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    currentTab = tab.dataset.tab;
+// ══════════════════════════════════════════════
+document.querySelectorAll('.tab').forEach(t =>
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    currentTab = t.dataset.tab;
     renderContent();
-  });
-});
+  })
+);
 
-// ═══════════════════════════════════════════════════
-//  RENDER CONTENT
-// ═══════════════════════════════════════════════════
+// ══════════════════════════════════════════════
+//  RENDER ROUTER
+// ══════════════════════════════════════════════
 const contentArea = document.getElementById('contentArea');
+
+function setContentPadding(hasPadding) {
+  contentArea.style.overflowY = hasPadding ? 'auto' : 'hidden';
+  contentArea.style.padding   = hasPadding ? '20px 22px' : '0';
+}
 
 function renderContent() {
   if (currentTab === 'overview') {
+    setContentPadding(true);
     renderOverview();
     return;
   }
   if (selectedIndex === null || !reports[selectedIndex]) {
-    contentArea.innerHTML = `<div class="empty-state"><div class="big-icon">📝</div><p>左側から学生を選択してください</p></div>`;
+    setContentPadding(true);
+    contentArea.innerHTML = `<div class="empty-state" style="height:100%"><div class="big-icon">📝</div><p>左側から学生を選択してください</p></div>`;
     return;
   }
   const r = reports[selectedIndex];
-  if (currentTab === 'eval')   renderEval(r);
-  if (currentTab === 'doc')    renderDoc(r);
+  if (currentTab === 'eval')   { setContentPadding(true);  renderEval(r); }
+  if (currentTab === 'manual') { setContentPadding(false); renderManualSplit(r, selectedIndex); }
+  if (currentTab === 'doc')    { setContentPadding(true);  renderDoc(r); }
 }
 
-// ─── EVALUATION TAB ───
+// ── AUTO EVAL TAB ──
 function renderEval(r) {
-  const sc = r.score;
-  const scoreColor = sc >= 80 ? '#2d6a4f' : sc >= 60 ? '#854d0e' : '#b5451b';
-
-  const absStatus = r.abstractLen >= 400 && r.abstractLen <= 560 ? 'ok' :
-                    r.abstractLen > 0 ? 'warn' : 'fail';
-  const refStatus = r.refs.length >= 3 ? 'ok' : r.refs.length > 0 ? 'warn' : 'fail';
-  const fileStatus = r.filenameOk ? 'ok' : 'fail';
-  const citStatus = r.citationConsistency ? 'ok' : 'warn';
+  const sc = r.autoScore;
+  const { total: rTotal, possible: rPoss } = rubricScore(r.manual);
+  const hm = hasManual(r.manual);
+  const abs = r.abstractLen;
+  const absS = abs>=400&&abs<=560?'ok':abs>0?'warn':'fail';
 
   contentArea.innerHTML = `
   <div class="score-summary">
     <div>
-      <div class="score-label">総合スコア</div>
-      <div class="score-big">${sc}<span style="font-size:22px;opacity:0.6">/100</span></div>
+      <div class="score-label">自動スコア</div>
+      <div class="score-big">${sc}<span style="font-size:19px;opacity:.5">/100</span></div>
     </div>
     <div style="flex:1">
-      <div class="score-meta" style="margin-bottom:6px">
-        <strong>${escHtml(r.name)}</strong>　${escHtml(r.studentId)}
-      </div>
-      <div class="score-meta" style="font-size:12px;opacity:0.7">📄 ${escHtml(r.title)}</div>
-      <div style="margin-top:10px">
-        ${statusTag(sc >= 80 ? 'ok' : sc >= 60 ? 'warn' : 'fail', sc >= 80 ? '優良' : sc >= 60 ? '要確認' : '要指導')}
+      <div class="score-meta" style="margin-bottom:3px"><strong>${escH(r.name)}</strong>　<span style="opacity:.65">${escH(r.studentId)}</span></div>
+      <div class="score-meta" style="font-size:11px;opacity:.6">📄 ${escH(r.title)}</div>
+      <div style="margin-top:7px;display:flex;gap:7px;flex-wrap:wrap">
+        <span class="tag ${sc>=80?'tag-ok':sc>=60?'tag-warn':'tag-fail'}">${sc>=80?'優良':sc>=60?'要確認':'要指導'}</span>
+        ${hm?`<span class="tag tag-purple">✍ ルーブリック ${rTotal}/${rPoss}点</span>`:''}
+        ${hm&&r.manual.overall!==null?`<span class="tag tag-purple">全般 ${r.manual.overall}点</span>`:''}
       </div>
     </div>
+    ${hm&&r.manual.comment?`<div style="max-width:260px;font-size:11px;opacity:.7;border-left:2px solid rgba(255,255,255,.25);padding-left:11px">${escH(r.manual.comment.slice(0,100))}${r.manual.comment.length>100?'…':''}</div>`:''}
   </div>
 
   <div class="section-title">📝 字数チェック</div>
   <div class="eval-grid">
-    ${evalCard('要旨', r.abstractLen + '字', absStatus,
-      '目安：400〜560字',
-      r.abstractLen >= 400 && r.abstractLen <= 560 ? '範囲内 ✓' :
-      r.abstractLen < 400 ? `${400 - r.abstractLen}字 不足` : `${r.abstractLen - 560}字 超過`)}
-    ${evalCard('はじめに', r.introLen + '字', r.introLen > 50 ? 'ok' : 'warn', '', '')}
-    ${evalCard('方法', r.methodLen + '字', r.methodLen > 50 ? 'ok' : 'warn', '', '')}
-    ${evalCard('結果', r.resultLen + '字', r.resultLen > 50 ? 'ok' : 'warn', '', '')}
-    ${evalCard('考察', r.discussLen + '字', r.discussLen > 50 ? 'ok' : 'warn', '', '')}
+    ${eCard('要旨',     abs+'字',         absS,  '目安：400〜560字', abs>=400&&abs<=560?'範囲内 ✓':abs<400?`${400-abs}字不足`:`${abs-560}字超過`)}
+    ${eCard('はじめに', r.introLen+'字',  r.introLen>50 ?'ok':'warn','','')}
+    ${eCard('方法',     r.methodLen+'字', r.methodLen>50?'ok':'warn','','')}
+    ${eCard('結果',     r.resultLen+'字', r.resultLen>50?'ok':'warn','','')}
+    ${eCard('考察',     r.discussLen+'字',r.discussLen>50?'ok':'warn','','')}
   </div>
 
   <div class="section-title">📚 参考文献チェック</div>
   <div class="eval-grid">
-    ${evalCard('文献数', r.refs.length + '件', refStatus, '3件以上推奨', '')}
-    ${evalCard('形式適合', r.refs.filter(x=>x.valid).length + '/' + r.refs.length, 
-      r.refs.every(x=>x.valid) ? 'ok' : 'warn', '著者・年・ページ形式', '')}
-    ${evalCard('引用一貫性', r.citationConsistency ? '一致' : '不一致', citStatus,
-      `本文引用 ${r.citedNums.join(', ') || 'なし'}`, '')}
+    ${eCard('文献数', r.refs.length+'件', r.refs.length>=3?'ok':r.refs.length>0?'warn':'fail','3件以上推奨','')}
+    ${eCard('形式適合', r.refs.filter(x=>x.valid).length+'/'+r.refs.length,
+      r.refs.length&&r.refs.every(x=>x.valid)?'ok':'warn','著者・年・ページ形式','')}
+    ${eCard('引用一貫性',r.citationConsistency?'一致':'不一致',r.citationConsistency?'ok':'warn',
+      `本文引用 ${r.citedNums.join(', ')||'なし'}`,'')}
   </div>
   <div class="ref-list">
-    ${r.refs.map(ref => `
-      <div class="ref-item ${ref.valid ? 'ref-ok' : 'ref-warn'}">
-        <span class="ref-num">[${ref.num}]</span>
-        <span>${escHtml(ref.body)} ${ref.valid ? '✓' : '⚠ 形式確認'}</span>
-      </div>`).join('')}
-    ${r.refs.length === 0 ? '<div class="ref-item"><span>参考文献が見つかりませんでした</span></div>' : ''}
+    ${r.refs.map(ref=>`<div class="ref-item ${ref.valid?'ref-ok':'ref-warn'}">
+      <span class="ref-num">[${ref.num}]</span>
+      <span>${escH(ref.body)} ${ref.valid?'✓':'⚠ 形式確認'}</span></div>`).join('')}
+    ${!r.refs.length?'<div class="ref-item"><span>参考文献が見つかりませんでした</span></div>':''}
   </div>
 
   <div class="section-title">✅ 形式チェック</div>
   <div class="check-list">
-    ${checkItem(r.filenameOk, 'ファイル名', r.filenameOk ? '正しい形式 (MRC1_report_学籍番号.docx)' : `現在のファイル名: ${escHtml(r.filename)}`)}
-    ${checkItem(r.sectionChecks['はじめに'], 'はじめに セクション', r.sectionChecks['はじめに'] ? '記述あり' : '記述なし')}
-    ${checkItem(r.sectionChecks['方法'], '方法 セクション', r.sectionChecks['方法'] ? '記述あり' : '記述なし')}
-    ${checkItem(r.sectionChecks['結果'], '結果 セクション', r.sectionChecks['結果'] ? '記述あり' : '記述なし')}
-    ${checkItem(r.sectionChecks['考察'], '考察 セクション', r.sectionChecks['考察'] ? '記述あり' : '記述なし')}
-    ${checkItem(r.sectionChecks['参考文献'], '参考文献 セクション', r.sectionChecks['参考文献'] ? '記載あり' : '記載なし')}
-    ${checkItem(r.studentId !== '（未記載）', '学籍番号', r.studentId)}
-    ${checkItem(r.name !== '（氏名未記載）', '氏名', r.name)}
-    ${checkItem(r.title !== '（タイトル未記載）', 'タイトル', escHtml(r.title))}
-  </div>
-  `;
+    ${cItem(r.filenameOk,'ファイル名',r.filenameOk?'正しい形式':'現在: '+escH(r.filename))}
+    ${['はじめに','方法','結果','考察','参考文献'].map(k=>cItem(r.sectionChecks[k],k,r.sectionChecks[k]?'記述あり':'記述なし')).join('')}
+    ${cItem(r.studentId!=='（未記載）',    '学籍番号', escH(r.studentId))}
+    ${cItem(r.name!=='（氏名未記載）',     '氏名',     escH(r.name))}
+    ${cItem(r.title!=='（タイトル未記載）','タイトル', escH(r.title))}
+  </div>`;
 }
 
-function evalCard(title, value, status, note, detail) {
+function eCard(title,val,status,note,detail) {
+  const dc = status==='ok'?'var(--pass)':status==='warn'?'#854d0e':'var(--warn)';
   return `<div class="eval-card ${status}">
-    <h3>${title}</h3>
-    <div class="eval-value">${value}</div>
-    ${note ? `<div class="eval-note">${note}</div>` : ''}
-    ${detail ? `<div class="eval-status status-${status}">${detail}</div>` : ''}
+    <h3>${title}</h3><div class="eval-value">${val}</div>
+    ${note?`<div class="eval-note">${note}</div>`:''}
+    ${detail?`<div class="eval-note" style="margin-top:3px;color:${dc}">${detail}</div>`:''}
   </div>`;
 }
+function cItem(ok,label,detail) {
+  return `<div class="check-item"><span class="check-icon">${ok?'✅':'❌'}</span>
+    <div><strong>${label}</strong>${detail?` — <span style="color:#666">${detail}</span>`:''}</div></div>`;
+}
 
-function checkItem(ok, label, detail) {
-  const icon = ok ? '✅' : '❌';
-  return `<div class="check-item">
-    <span class="check-icon">${icon}</span>
-    <div>
-      <strong>${label}</strong>${detail ? ` — <span style="color:#666">${detail}</span>` : ''}
+// ── MANUAL EVAL — split pane (doc left, rubric right) ──
+function renderManualSplit(r, idx) {
+  const m = r.manual;
+  const { total, possible, answered } = rubricScore(m);
+
+  // Build rubric rows (compact variant)
+  const rubricRowsHtml = RUBRIC.map(item => `
+    <div class="rubric-row-compact">
+      <div class="rubric-compact-top">
+        <span class="rubric-compact-label">${item.label}
+          <span class="rubric-compact-sub"> ${item.sub}</span>
+        </span>
+        <span class="rubric-compact-weight">×${item.w}</span>
+      </div>
+      <div class="rubric-compact-radio">
+        ${item.grades.map(v => `<label data-grade="${v}">
+          <input type="radio" name="rr_${item.key}" value="${v}"${m.scores[item.key]===v?' checked':''}>
+          ${GRADE_LABEL[v]}
+        </label>`).join('')}
+        <label data-grade="null" style="color:#bbb">
+          <input type="radio" name="rr_${item.key}" value="__clear"${m.scores[item.key]===null?' checked':''}>
+          未
+        </label>
+      </div>
+    </div>`).join('');
+
+  contentArea.innerHTML = `
+  <div class="split-pane" id="splitPane">
+
+    <!-- ── LEFT: document viewer ── -->
+    <div class="split-doc" id="splitDoc">
+      <div class="doc-header">
+        <span style="font-size:12px;color:#666">📄 ${escH(r.filename)}</span>
+        <span class="tag ${r.autoScore>=80?'tag-ok':r.autoScore>=60?'tag-warn':'tag-fail'}">${r.autoScore}pt 自動</span>
+        ${hasManual(m)?`<span class="tag tag-purple">✍ ${total}/${possible}点</span>`:''}
+      </div>
+      <div class="doc-viewer">
+        ${r.html || '<p style="color:#aaa;font-size:13px">（.docxを読み込むと文章が表示されます）</p>'}
+      </div>
     </div>
-  </div>`;
+
+    <!-- ── RESIZER ── -->
+    <div class="split-resizer" id="splitResizer"></div>
+
+    <!-- ── RIGHT: rubric panel ── -->
+    <div class="split-rubric" id="splitRubric">
+
+      <!-- sticky header -->
+      <div class="rubric-pane-header">
+        <div class="rubric-pane-title">✍ ルーブリック手動評価</div>
+        <div class="rubric-pane-meta">
+          <strong>${escH(r.name)}</strong>　${escH(r.studentId)}<br>
+          ${escH(r.title.slice(0,40))}${r.title.length>40?'…':''}
+        </div>
+      </div>
+
+      <!-- rubric items -->
+      <div id="rubricGrid">${rubricRowsHtml}</div>
+
+      <!-- overall + comment -->
+      <div style="margin-top:10px;padding:10px;background:#fff;border-radius:var(--radius);border:1px solid #ddd6fe;">
+        <div class="overall-row">
+          <label>全般評価（0〜5点）</label>
+          <input type="range" id="overallRange" min="0" max="5" step="1" value="${m.overall??3}">
+          <span class="range-val" id="overallVal">${m.overall??3}</span>
+          <span class="range-lbl" id="overallLbl">${OVERALL_LABELS[m.overall??3]}</span>
+        </div>
+        <textarea class="comment-area" id="manualComment" placeholder="コメント・所見（任意）" style="margin-top:8px">${escH(m.comment||'')}</textarea>
+      </div>
+
+      <!-- sticky score bar -->
+      <div class="rubric-score-bar">
+        <div class="score-bar-inner">
+          <div>
+            <div class="score-bar-label">ルーブリック合計</div>
+            <div class="score-bar-total" id="previewTotal">${answered?`${total} / ${possible}点`:`— / ${possible}点`}</div>
+            <div style="font-size:10px;color:#aaa" id="previewBreakdown">${answered?`${RUBRIC.length}項目中${answered}項目評価済`:'未評価'}</div>
+          </div>
+          <div class="score-bar-actions">
+            <button class="btn btn-purple" id="saveManualBtn">💾 保存</button>
+            <button class="btn btn-ghost" id="resetManualBtn">↺</button>
+          </div>
+        </div>
+        ${m.savedAt?`<div style="font-size:10px;color:#aaa;margin-top:5px;text-align:right">最終保存: ${m.savedAt}</div>`:''}
+      </div>
+
+    </div><!-- /split-rubric -->
+  </div><!-- /split-pane -->`;
+
+  // ── Live sync ──
+  document.getElementById('rubricGrid').addEventListener('change', () => {
+    syncManual(idx); refreshPreview(idx); renderSidebar(); updateCounter();
+    // update header badge
+    const { total: t2, possible: p2 } = rubricScore(reports[idx].manual);
+    const hdrBadge = document.querySelector('.doc-header .tag-purple');
+    if (hdrBadge) hdrBadge.textContent = `✍ ${t2}/${p2}点`;
+    else if (hasManual(reports[idx].manual)) {
+      document.querySelector('.doc-header').insertAdjacentHTML('beforeend',
+        `<span class="tag tag-purple">✍ ${t2}/${p2}点</span>`);
+    }
+  });
+
+  const rangeEl = document.getElementById('overallRange');
+  rangeEl.addEventListener('input', () => {
+    document.getElementById('overallVal').textContent = rangeEl.value;
+    document.getElementById('overallLbl').textContent = OVERALL_LABELS[+rangeEl.value];
+    syncManual(idx);
+  });
+  document.getElementById('manualComment').addEventListener('input', () => syncManual(idx));
+
+  document.getElementById('saveManualBtn').addEventListener('click', () => {
+    syncManual(idx);
+    reports[idx].manual.savedAt = new Date().toLocaleString('ja-JP');
+    renderSidebar(); updateCounter();
+    // refresh saved-at label without full re-render
+    const bar = document.querySelector('.rubric-score-bar');
+    let sat = bar.querySelector('.saved-at-lbl');
+    if (!sat) { sat = document.createElement('div'); sat.className='saved-at-lbl'; sat.style.cssText='font-size:10px;color:#aaa;margin-top:5px;text-align:right'; bar.appendChild(sat); }
+    sat.textContent = `最終保存: ${reports[idx].manual.savedAt}`;
+  });
+
+  document.getElementById('resetManualBtn').addEventListener('click', () => {
+    if (!confirm('この学生の手動評価をリセットしますか？')) return;
+    reports[idx].manual = defaultManual();
+    renderManualSplit(reports[idx], idx);
+    renderSidebar(); updateCounter();
+  });
+
+  // ── Resizer drag ──
+  initResizer();
 }
 
-function statusTag(status, label) {
-  return `<span class="tag tag-${status}">${label}</span>`;
+function syncManual(idx) {
+  const m = reports[idx].manual;
+  RUBRIC.forEach(item => {
+    const el = document.querySelector(`input[name="rr_${item.key}"]:checked`);
+    m.scores[item.key] = (el && el.value !== '__clear') ? parseInt(el.value) : null;
+  });
+  const re = document.getElementById('overallRange');
+  const ce = document.getElementById('manualComment');
+  if (re) m.overall = parseInt(re.value);
+  if (ce) m.comment = ce.value;
 }
 
-// ─── DOCUMENT VIEWER TAB ───
+function refreshPreview(idx) {
+  const { total, possible, answered } = rubricScore(reports[idx].manual);
+  const te = document.getElementById('previewTotal');
+  const be = document.getElementById('previewBreakdown');
+  if (te) te.textContent = answered ? `${total} / ${possible}点` : `— / ${possible}点`;
+  if (be) be.textContent = answered ? `${RUBRIC.length}項目中${answered}項目評価済` : '未評価';
+}
+
+// ── Resizer: drag to adjust doc/rubric split ──
+function initResizer() {
+  const resizer = document.getElementById('splitResizer');
+  const docPane = document.getElementById('splitDoc');
+  const rubPane = document.getElementById('splitRubric');
+  if (!resizer || !docPane || !rubPane) return;
+
+  // restore saved width
+  const saved = sessionStorage.getItem('rubricPaneWidth');
+  if (saved) rubPane.style.width = saved + 'px';
+
+  let startX, startW;
+  resizer.addEventListener('mousedown', e => {
+    startX = e.clientX;
+    startW = rubPane.getBoundingClientRect().width;
+    resizer.classList.add('dragging');
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+
+    const onMove = e => {
+      const delta = startX - e.clientX;        // dragging left = wider rubric
+      const newW  = Math.min(640, Math.max(280, startW + delta));
+      rubPane.style.width = newW + 'px';
+      sessionStorage.setItem('rubricPaneWidth', newW);
+    };
+    const onUp = () => {
+      resizer.classList.remove('dragging');
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+}
+
+// ── DOC VIEWER TAB ──
 function renderDoc(r) {
   contentArea.innerHTML = `
-  <div style="margin-bottom:16px;display:flex;gap:10px;align-items:center">
-    <span style="font-size:13px;color:#666">📄 ${escHtml(r.filename)}</span>
-    <span class="tag tag-${r.score>=80?'ok':r.score>=60?'warn':'fail'}">${r.score}pt</span>
+  <div style="margin-bottom:13px;display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+    <span style="font-size:12px;color:#666">📄 ${escH(r.filename)}</span>
+    <span class="tag ${r.autoScore>=80?'tag-ok':r.autoScore>=60?'tag-warn':'tag-fail'}">${r.autoScore}pt</span>
   </div>
-  <div class="doc-viewer">${r.html}</div>`;
+  <div class="doc-viewer">${r.html||'<p style="color:#aaa">（.docxを読み込むと文章が表示されます）</p>'}</div>`;
 }
 
-// ─── OVERVIEW TAB ───
+// ── OVERVIEW TAB ──
 function renderOverview() {
   if (!reports.length) {
     contentArea.innerHTML = `<div class="empty-state"><div class="big-icon">📋</div><p>レポートをアップロードすると一覧が表示されます</p></div>`;
     return;
   }
 
-  const sorted = [...reports].sort((a,b) => b.score - a.score);
+  const cols = [
+    {key:'studentId',label:'学籍番号'}, {key:'name',label:'氏名'}, {key:'title',label:'タイトル'},
+    {key:'abstractLen',label:'要旨字数'}, {key:'refs',label:'文献数'},
+    {key:'filenameOk',label:'形式'}, {key:'autoScore',label:'自動スコア'},
+    {key:'rubric',label:'ルーブリック'}, {key:'overall',label:'全般評価'},
+  ];
+
+  const sorted = [...reports].sort((a,b) => {
+    const col = sortState.col;
+    let av, bv;
+    if (col==='rubric')  { av=rubricScore(a.manual).total; bv=rubricScore(b.manual).total; }
+    else if (col==='overall') { av=a.manual.overall??-1; bv=b.manual.overall??-1; }
+    else if (col==='refs')    { av=a.refs.length; bv=b.refs.length; }
+    else { av=a[col]??''; bv=b[col]??''; }
+    if (typeof av==='string') return av.localeCompare(bv,'ja')*sortState.dir;
+    return (av-bv)*sortState.dir;
+  });
 
   contentArea.innerHTML = `
-  <div class="section-title">📋 レポート一覧 (${reports.length}件)</div>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:13px;flex-wrap:wrap">
+    <div class="section-title" style="margin:0;border:none;font-size:14px">📋 一覧表 (${reports.length}件)</div>
+    <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn btn-green" id="ovCsv">⬇ CSV</button>
+      <button class="btn btn-green" id="ovHtml">⬇ HTML</button>
+    </div>
+  </div>
+  <div style="overflow-x:auto">
   <table class="overview-table">
-    <thead>
-      <tr>
-        <th>学籍番号</th>
-        <th>氏名</th>
-        <th>タイトル</th>
-        <th>要旨字数</th>
-        <th>文献数</th>
-        <th>形式</th>
-        <th>スコア</th>
-      </tr>
-    </thead>
+    <thead><tr>
+      ${cols.map(c=>`<th>${c.label}<button class="sort-btn" data-col="${c.key}">${sortState.col===c.key?(sortState.dir>0?'↑':'↓'):'↕'}</button></th>`).join('')}
+    </tr></thead>
     <tbody>
-      ${sorted.map(r => {
-        const absOk = r.abstractLen >= 400 && r.abstractLen <= 560;
-        const refOk = r.refs.length >= 3;
-        const sc = r.score;
-        const sc_class = sc >= 80 ? 'tag-ok' : sc >= 60 ? 'tag-warn' : 'tag-fail';
-        return `<tr>
-          <td>${escHtml(r.studentId)}</td>
-          <td>${escHtml(r.name)}</td>
-          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(r.title)}</td>
-          <td>
-            <span class="tag ${absOk?'tag-ok':'tag-warn'}">${r.abstractLen}字</span>
-          </td>
-          <td>
-            <span class="tag ${refOk?'tag-ok':'tag-warn'}">${r.refs.length}件</span>
-          </td>
-          <td>
-            ${r.filenameOk ? '✅' : '❌'}
-            ${Object.values(r.sectionChecks).every(Boolean) ? '✅' : '⚠'}
-          </td>
-          <td><span class="tag ${sc_class}">${sc}pt</span></td>
-        </tr>`;
-      }).join('')}
+    ${sorted.map(r => {
+      const ri = reports.indexOf(r);
+      const { total, possible, answered } = rubricScore(r.manual);
+      const hm = hasManual(r.manual), sc = r.autoScore;
+      return `<tr data-idx="${ri}">
+        <td style="font-family:monospace;font-size:10px">${escH(r.studentId)}</td>
+        <td style="white-space:nowrap">${escH(r.name)}</td>
+        <td style="font-size:11px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escH(r.title)}">${escH(r.title)}</td>
+        <td style="text-align:center"><span class="tag ${r.abstractLen>=400&&r.abstractLen<=560?'tag-ok':'tag-warn'}">${r.abstractLen}字</span></td>
+        <td style="text-align:center"><span class="tag ${r.refs.length>=3?'tag-ok':'tag-warn'}">${r.refs.length}件</span></td>
+        <td style="text-align:center">${r.filenameOk?'✅':'❌'} ${Object.values(r.sectionChecks).every(Boolean)?'✅':'⚠'}</td>
+        <td style="text-align:center"><span class="tag ${sc>=80?'tag-ok':sc>=60?'tag-warn':'tag-fail'}">${sc}pt</span></td>
+        <td style="text-align:center">${hm?`<span class="tag tag-purple">${total}/${possible}</span>`:`<span style="color:#ccc;font-size:10px">未評価</span>`}</td>
+        <td style="text-align:center">${hm?`<span class="tag tag-purple">${r.manual.overall}点</span>`:`<span style="color:#ccc;font-size:10px">—</span>`}</td>
+      </tr>`;
+    }).join('')}
     </tbody>
   </table>
-  `;
+  </div>`;
+
+  document.querySelectorAll('.sort-btn').forEach(btn =>
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const col = btn.dataset.col;
+      sortState = { col, dir: sortState.col===col ? -sortState.dir : -1 };
+      renderOverview();
+    })
+  );
+  document.querySelectorAll('.overview-table tbody tr').forEach(tr =>
+    tr.addEventListener('click', () => {
+      selectedIndex = parseInt(tr.dataset.idx);
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      document.querySelector('.tab[data-tab="manual"]').classList.add('active');
+      currentTab='manual'; renderSidebar(); renderContent();
+    })
+  );
+  document.getElementById('ovCsv').addEventListener('click', exportCsv);
+  document.getElementById('ovHtml').addEventListener('click', exportHtml);
 }
 
-// ═══════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 //  EXPORT CSV
-// ═══════════════════════════════════════════════════
-document.getElementById('exportBtn').addEventListener('click', () => {
+// ══════════════════════════════════════════════
+function exportCsv() {
   if (!reports.length) { alert('データがありません'); return; }
-  const headers = ['学籍番号','氏名','タイトル','要旨字数','はじめに字数','方法字数','結果字数','考察字数','参考文献数','形式適合文献数','引用一貫性','ファイル名OK','スコア'];
-  const rows = reports.map(r => [
-    r.studentId, r.name, r.title,
-    r.abstractLen, r.introLen, r.methodLen, r.resultLen, r.discussLen,
-    r.refs.length, r.refs.filter(x=>x.valid).length,
-    r.citationConsistency ? '一致' : '不一致',
-    r.filenameOk ? 'OK' : 'NG',
-    r.score
-  ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(','));
+  const gl = v => v===null?'未':v===3?'A':v===2?'B':v===1?'C':'D';
+  const headers = [
+    '学籍番号','氏名','タイトル',
+    '要旨字数','はじめに字数','方法字数','結果字数','考察字数',
+    '参考文献数','形式適合文献数','引用一貫性','ファイル名OK','自動スコア',
+    ...RUBRIC.map(r=>r.label),
+    'ルーブリック合計','最高点','全般評価','コメント','保存日時',
+  ];
+  const rows = reports.map(r => {
+    const { total, possible } = rubricScore(r.manual);
+    return [
+      r.studentId, r.name, r.title,
+      r.abstractLen, r.introLen, r.methodLen, r.resultLen, r.discussLen,
+      r.refs.length, r.refs.filter(x=>x.valid).length,
+      r.citationConsistency?'一致':'不一致', r.filenameOk?'OK':'NG', r.autoScore,
+      ...RUBRIC.map(item=>gl(r.manual.scores[item.key])),
+      total, possible, r.manual.overall??'', r.manual.comment||'', r.manual.savedAt||'',
+    ].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',');
+  });
+  dl('\uFEFF'+[headers.join(','),...rows].join('\n'),
+    `mrc_evaluation_${isoDate()}.csv`, 'text/csv;charset=utf-8;');
+}
 
-  const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url  = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'mrc_report_evaluation.csv';
-  a.click(); URL.revokeObjectURL(url);
+// ══════════════════════════════════════════════
+//  EXPORT HTML
+// ══════════════════════════════════════════════
+function exportHtml() {
+  if (!reports.length) { alert('データがありません'); return; }
+  const ts = new Date().toLocaleString('ja-JP');
+  const gl = v => v===null?'未':v===3?'A':v===2?'B':v===1?'C':'D';
+  const gc = v => v===null?'#ccc':GRADE_COLOR[v]||'#888';
+
+  const summaryStats = [
+    { val:reports.length,                                   lbl:'提出数',           color:'#1a1a2e' },
+    { val:reports.filter(r=>r.autoScore>=80).length,        lbl:'優良 (≥80点)',     color:'#2d6a4f' },
+    { val:reports.filter(r=>r.autoScore>=60&&r.autoScore<80).length, lbl:'要確認 (60–79)', color:'#854d0e' },
+    { val:reports.filter(r=>r.autoScore<60).length,         lbl:'要指導 (<60点)',   color:'#b5451b' },
+    { val:Math.round(reports.reduce((s,r)=>s+r.autoScore,0)/reports.length), lbl:'自動スコア平均', color:'#1a1a2e' },
+    { val:reports.filter(r=>hasManual(r.manual)).length,    lbl:'手動評価済',        color:'#4a1d8a' },
+  ];
+
+  const tableRows = [...reports].sort((a,b)=>b.autoScore-a.autoScore).map(r => {
+    const { total, possible } = rubricScore(r.manual);
+    const hm = hasManual(r.manual), sc = r.autoScore;
+    const scC = sc>=80?'#2d6a4f':sc>=60?'#854d0e':'#b5451b';
+    const rubricCells = RUBRIC.map(item => {
+      const v = r.manual.scores[item.key];
+      return `<td class="col-rubric" style="text-align:center;color:${gc(v)};font-weight:600">${gl(v)}</td>`;
+    }).join('');
+    return `<tr>
+      <td style="font-family:monospace;font-size:11px;white-space:nowrap">${escH(r.studentId)}</td>
+      <td style="white-space:nowrap">${escH(r.name)}</td>
+      <td class="col-title" style="font-size:11px">${escH(r.title)}</td>
+      <td style="text-align:center;color:${r.abstractLen>=400&&r.abstractLen<=560?'#2d6a4f':'#b5451b'}">${r.abstractLen}</td>
+      <td style="text-align:center">${r.refs.length}</td>
+      <td style="text-align:center">${r.filenameOk?'✅':'❌'}</td>
+      <td style="text-align:center;font-weight:700;color:${scC}">${sc}</td>
+      ${rubricCells}
+      <td class="col-detail" style="text-align:center;color:${hm?'#4a1d8a':'#ccc'};font-weight:600">${hm?total+'/'+possible:'—'}</td>
+      <td class="col-detail" style="text-align:center;color:${hm?'#4a1d8a':'#ccc'}">${hm?r.manual.overall+'点':'—'}</td>
+      <td class="col-comment" style="font-size:11px;color:#555">${escH(r.manual.comment||'').replace(/\n/g,'<br>')}</td>
+    </tr>`;
+  }).join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8">
+<title>MRC レポート評価結果 ${ts}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP','Hiragino Sans','Meiryo',sans-serif;font-size:13px;background:#f5f0e8;color:#1a1a2e}
+.top{background:#1a1a2e;color:#fff;padding:18px 30px}
+.top h1{font-size:18px;font-weight:700;margin-bottom:4px}
+.top p{font-size:11px;opacity:.5;font-family:monospace}
+.wrap{padding:22px 30px}
+.summary{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.stat{background:#fff;border:1px solid #c8bfaf;border-radius:6px;padding:13px 18px;min-width:110px}
+.stat-val{font-size:26px;font-weight:700;font-family:monospace;margin-bottom:3px}
+.stat-lbl{font-size:11px;color:#888}
+.toggle-bar{display:flex;gap:7px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.toggle-btn{padding:5px 13px;border:1px solid #c8bfaf;border-radius:5px;background:#fff;cursor:pointer;font-size:12px;transition:all .15s}
+.toggle-btn.active{background:#1a1a2e;color:#fff;border-color:#1a1a2e}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border:1px solid #c8bfaf}
+th{background:#1a1a2e;color:#fff;padding:8px 10px;text-align:left;font-size:11px;white-space:nowrap;letter-spacing:.04em}
+td{padding:7px 10px;border-bottom:1px solid #e5e0d8;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:nth-child(even) td{background:#faf8f4}
+tr:hover td{background:#f0ece4}
+.col-rubric,.col-detail,.col-comment,.col-title{display:table-cell}
+.hide{display:none!important}
+.note{font-size:11px;color:#888;margin-top:12px}
+</style>
+</head><body>
+<div class="top">
+  <h1>📋 MRC レポート評価結果</h1>
+  <p>出力日時: ${ts}　/　対象: ${reports.length}名</p>
+</div>
+<div class="wrap">
+
+<div class="summary">
+  ${summaryStats.map(s=>`<div class="stat"><div class="stat-val" style="color:${s.color}">${s.val}</div><div class="stat-lbl">${s.lbl}</div></div>`).join('')}
+</div>
+
+<div class="toggle-bar">
+  <span style="font-size:12px;color:#666;align-self:center">表示切替：</span>
+  <button class="toggle-btn active" onclick="show('basic')">基本</button>
+  <button class="toggle-btn" onclick="show('rubric')">ルーブリック</button>
+  <button class="toggle-btn" onclick="show('all')">全項目</button>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead><tr>
+  <th>学籍番号</th><th>氏名</th><th class="col-title">タイトル</th>
+  <th>要旨字数</th><th>文献数</th><th>形式</th><th>自動スコア</th>
+  ${RUBRIC.map(r=>`<th class="col-rubric hide">${r.label.replace(' ','<br>')}<br><small style="opacity:.65">×${r.w}</small></th>`).join('')}
+  <th class="col-detail">合計点</th>
+  <th class="col-detail">全般評価</th>
+  <th class="col-comment">コメント</th>
+</tr></thead>
+<tbody>${tableRows}</tbody>
+</table>
+</div>
+<p class="note">※ルーブリック合計は最高 ${MAX_RUBRIC}点。全般評価は0〜5点（別途）。</p>
+
+</div>
+<script>
+function show(mode){
+  var rb=document.querySelectorAll('.col-rubric');
+  var dt=document.querySelectorAll('.col-detail');
+  var cm=document.querySelectorAll('.col-comment');
+  var tt=document.querySelectorAll('.col-title');
+  rb.forEach(function(e){e.classList.toggle('hide',mode==='basic')});
+  dt.forEach(function(e){e.classList.toggle('hide',mode==='basic')});
+  cm.forEach(function(e){e.classList.toggle('hide',mode==='basic')});
+  document.querySelectorAll('.toggle-btn').forEach(function(b){
+    b.classList.toggle('active',
+      (mode==='basic'&&b.textContent==='基本')||(mode==='rubric'&&b.textContent==='ルーブリック')||(mode==='all'&&b.textContent==='全項目'));
+  });
+}
+show('basic');
+<\/script>
+</body></html>`;
+
+  dl(html, `mrc_evaluation_${isoDate()}.html`, 'text/html;charset=utf-8;');
+}
+
+// ══════════════════════════════════════════════
+//  SAVE / LOAD JSON
+// ══════════════════════════════════════════════
+document.getElementById('exportJsonBtn').addEventListener('click', () => {
+  if (!reports.length) { alert('データがありません'); return; }
+  const payload = reports.map(r => ({
+    filename:r.filename, studentId:r.studentId, name:r.name, title:r.title,
+    autoScore:r.autoScore, abstractLen:r.abstractLen, introLen:r.introLen,
+    methodLen:r.methodLen, resultLen:r.resultLen, discussLen:r.discussLen,
+    refs:r.refs, sectionChecks:r.sectionChecks, filenameOk:r.filenameOk,
+    citationConsistency:r.citationConsistency, citedNums:r.citedNums,
+    manual:r.manual, _exportedAt:new Date().toISOString(),
+  }));
+  dl(JSON.stringify(payload,null,2), `mrc_evaluation_${isoDate()}.json`, 'application/json');
 });
 
-// ═══════════════════════════════════════════════════
-//  CLEAR
-// ═══════════════════════════════════════════════════
+document.getElementById('importJsonBtn').addEventListener('click', () =>
+  document.getElementById('jsonInput').click()
+);
+document.getElementById('jsonInput').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data)) throw new Error('不正なフォーマットです');
+    let added=0, updated=0;
+    data.forEach(saved => {
+      const ei = reports.findIndex(r => r.filename===saved.filename);
+      if (ei>=0) {
+        reports[ei].manual = saved.manual || defaultManual();
+        updated++;
+      } else {
+        reports.push({
+          filename:saved.filename, studentId:saved.studentId, name:saved.name,
+          title:saved.title, autoScore:saved.autoScore||0,
+          abstractLen:saved.abstractLen||0, introLen:saved.introLen||0,
+          methodLen:saved.methodLen||0, resultLen:saved.resultLen||0,
+          discussLen:saved.discussLen||0,
+          refs:saved.refs||[], sectionChecks:saved.sectionChecks||{},
+          filenameOk:saved.filenameOk||false,
+          citationConsistency:saved.citationConsistency||false,
+          citedNums:saved.citedNums||[], sections:{},
+          manual:saved.manual||defaultManual(),
+          html:'<p style="color:#aaa">（.docxを読み込むと文章が表示されます）</p>',
+        });
+        added++;
+      }
+    });
+    renderSidebar(); updateCounter();
+    alert(`読み込み完了：新規 ${added}件 / 更新 ${updated}件`);
+  } catch(err) { alert('読み込みに失敗しました: '+err.message); }
+  e.target.value='';
+});
+
+// ══════════════════════════════════════════════
+//  HEADER BUTTONS
+// ══════════════════════════════════════════════
+document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+document.getElementById('exportHtmlBtn').addEventListener('click', exportHtml);
 document.getElementById('clearBtn').addEventListener('click', () => {
   if (!reports.length || confirm('全データをクリアしますか？')) {
-    reports = [];
-    selectedIndex = null;
-    renderStudentList();
-    renderContent();
-    counter.textContent = '0 件 読み込み済み';
-    fileInput.value = '';
+    reports=[]; selectedIndex=null; renderSidebar(); renderContent(); updateCounter();
+    fileInput.value='';
   }
 });
 
-// ═══════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 //  UTILS
-// ═══════════════════════════════════════════════════
-function escHtml(str) {
-  return String(str)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+// ══════════════════════════════════════════════
+function escH(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
+function dl(content, filename, type) {
+  const url = URL.createObjectURL(new Blob([content],{type}));
+  Object.assign(document.createElement('a'),{href:url,download:filename}).click();
+  URL.revokeObjectURL(url);
+}
+function isoDate() { return new Date().toISOString().slice(0,10); }
 
-// Initial render
 renderContent();
 </script>
 </body>
